@@ -48,7 +48,13 @@ class SendAndDeleteFileBackupDatabase extends Command
             sort($files);
 
             foreach ($files as $file) {
-                $newest = max($newest, (int) filemtime($file));
+                // File bisa hilang di antara glob() dan stat (mis. dihapus retensi backup-pgsql.sh)
+                $mtime = @filemtime($file);
+                if ($mtime === false) {
+                    $this->warn('Dilewati (file hilang atau tidak terbaca): ' . basename($file));
+                    continue;
+                }
+                $newest = max($newest, $mtime);
 
                 if (!$this->option('force') && is_file($file . '.sent')) {
                     $skipped++;
@@ -156,9 +162,14 @@ class SendAndDeleteFileBackupDatabase extends Command
             return true;
         }
 
-        $expected = strtok(trim((string) file_get_contents($sumFile)), ' ');
+        $expected = strtok(trim((string) @file_get_contents($sumFile)), ' ');
+        $actual   = @hash_file('sha256', $file);
 
-        return is_string($expected) && hash_equals($expected, (string) hash_file('sha256', $file));
+        if ($actual === false) {
+            return true; // file hilang/tidak terbaca: biarkan tahap kirim yang melaporkan
+        }
+
+        return is_string($expected) && hash_equals($expected, $actual);
     }
 
     private function reportError(string $message): void
