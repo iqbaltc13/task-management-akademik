@@ -86,10 +86,6 @@ function Th({ label, field, params, onSort }) {
 export default function TableIndex() {
   const { project, usersWithAccessToProject, jobTitles, filters, openedTask, auth: { user } } = usePage().props;
   
-  const canEditThisTask = (task) =>
-    can("edit task") ||
-    user?.id === task.created_by_user_id ||
-    user?.id === task.assigned_to_user_id;
 
   const [params, setParams] = useState({ ...DEFAULT_PARAMS, ...filters });
   const [searchInput, setSearchInput] = useState(filters.search || "");
@@ -233,7 +229,8 @@ export default function TableIndex() {
     const statusName = task.task_group?.name || "-";
     const statusColor = STATUS_COLORS[statusName.toLowerCase()] || "gray";
 
-    const showEdit = canEditTaskItem(user, task);
+    const canEdit = canEditTaskItem(user, task); // menentukan label & ikon (Edit / Lihat Detail)
+    const showView = can("view tasks");          // menentukan boleh membuka drawer
     const showDelete = can("archive task");
 
     return (
@@ -259,7 +256,7 @@ export default function TableIndex() {
         <Table.Td>{dayjs(task.created_at).format("DD-MM-YYYY")}</Table.Td>
         <Table.Td>{task.due_on ? dayjs(task.due_on).format("DD-MM-YYYY") : "-"}</Table.Td>
         <Table.Td>
-          {(showEdit || showDelete) && (
+          {(showView || showDelete) && (
           <Menu withArrow position="bottom-end" shadow="md">
             <Menu.Target>
               <ActionIcon variant="subtle" color="gray">
@@ -267,10 +264,10 @@ export default function TableIndex() {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              {showEdit && can("view tasks") && (
+               {showView && (
                 <Menu.Item
                   leftSection={
-                    canEditThisTask(task) ? (
+                    canEdit ? (
                       <IconPencil style={{ width: rem(16), height: rem(16) }} stroke={1.5} />
                     ) : (
                       <IconEye style={{ width: rem(16), height: rem(16) }} stroke={1.5} />
@@ -278,7 +275,7 @@ export default function TableIndex() {
                   }
                   onClick={() => handleEdit(task)}
                 >
-                  {canEditThisTask(task) ? "Edit" : "Lihat Detail"}
+                  {canEdit ? "Edit" : "Lihat Detail"}
                 </Menu.Item>
               )}
               {showDelete && (
