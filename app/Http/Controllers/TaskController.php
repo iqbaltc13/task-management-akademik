@@ -291,7 +291,7 @@ class TaskController extends Controller
 
     public function showJson(Project $project, Task $task): JsonResponse
     {
-        $this->authorize('viewAny', [$task, $project]);
+        $this->authorize('viewAny', [Task::class, $project]);
 
         return response()->json($task->loadDefault());
     }
