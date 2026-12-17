@@ -9,7 +9,7 @@ import useTasksStore from "@/hooks/store/useTasksStore";
 import { 
   IconPlus,  
   IconEye,
-  IconPencil, } from "@tabler/icons-react"; 
+   } from "@tabler/icons-react"; 
 import { canEditTaskItem } from "@/utils/user";
 import {
   ActionIcon,
