@@ -7,12 +7,12 @@ use Lacodix\LaravelModelFilter\Traits\IsSearchable;
 use Lacodix\LaravelModelFilter\Traits\IsSortable;
 use LaravelArchivable\Archivable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\Uuids;
+
 
 class Label extends Model
 {
-    use Archivable, IsSearchable, IsSortable, Uuids;
-    public $incrementing = false;
+    use Archivable, IsSearchable, IsSortable;
+  
     // protected $fillable = ['name', 'color'];
     protected $guarded = [
 
